@@ -14,6 +14,12 @@ import Portfolio from "./pages/Portfolio";
 import Performance from "./pages/Performance";
 import Analysis from "./pages/Analysis";
 import Settings from "./pages/Settings";
+import EnhancedPortfolio from "./pages/EnhancedPortfolio";
+import DividendIncome from "./pages/DividendIncome";
+import Retirement401k from "./pages/Retirement401k";
+import FileManager from "./pages/FileManager";
+import TaskManager from "./pages/TaskManager";
+import SystemMonitor from "./pages/SystemMonitor";
 
 const queryClient = new QueryClient();
 
@@ -33,6 +39,12 @@ const App = () => (
           <Route path="/performance" element={<Performance />} />
           <Route path="/analysis" element={<Analysis />} />
           <Route path="/settings" element={<Settings />} />
+          <Route path="/enhanced-portfolio" element={<EnhancedPortfolio />} />
+          <Route path="/dividend-income" element={<DividendIncome />} />
+          <Route path="/401k-retirement" element={<Retirement401k />} />
+          <Route path="/file-manager" element={<FileManager />} />
+          <Route path="/task-manager" element={<TaskManager />} />
+          <Route path="/system-monitor" element={<SystemMonitor />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

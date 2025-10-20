@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { financialService, type EnhancedStock } from '@/services/financialService';
 
 export interface Stock {
   symbol: string;
@@ -450,61 +451,124 @@ export function formatDate(date: Date): string {
   }
 }
 
-export function useStockData(initialData: Stock[], updateInterval = 5000) {
+export function useStockData(initialData: Stock[], updateInterval = 10000) {
   const [stocks, setStocks] = useState<Stock[]>(initialData);
-  
+  const [isLoading, setIsLoading] = useState(false);
+
   useEffect(() => {
-    const intervalId = setInterval(() => {
-      setStocks(prevStocks => 
-        prevStocks.map(stock => {
-          const changeAmount = (Math.random() - 0.5) * (stock.price * 0.01);
-          const newPrice = Math.max(stock.price + changeAmount, 0.01);
-          const newChange = stock.change + changeAmount;
-          const newChangePercent = (newChange / (newPrice - newChange)) * 100;
-          
-          return {
-            ...stock,
-            price: parseFloat(newPrice.toFixed(2)),
-            change: parseFloat(newChange.toFixed(2)),
-            changePercent: parseFloat(newChangePercent.toFixed(2)),
-            lastUpdated: new Date()
-          };
-        })
-      );
-    }, updateInterval);
-    
-    return () => clearInterval(intervalId);
+    let isMounted = true;
+
+    const fetchStockData = async () => {
+      try {
+        setIsLoading(true);
+        const symbols = initialData.map(stock => stock.symbol);
+        const enhancedStocks = await financialService.getStockData(symbols);
+
+        if (isMounted) {
+          // Map enhanced stocks back to Stock interface
+          const mappedStocks: Stock[] = enhancedStocks.map(stock => ({
+            symbol: stock.symbol,
+            name: stock.name,
+            price: stock.price,
+            change: stock.change,
+            changePercent: stock.changePercent,
+            volume: stock.volume,
+            marketCap: stock.marketCap,
+            lastUpdated: stock.lastUpdated
+          }));
+          setStocks(mappedStocks);
+        }
+      } catch (error) {
+        console.error('Failed to fetch stock data:', error);
+        // Fallback to mock data simulation
+        if (isMounted) {
+          setStocks(prevStocks =>
+            prevStocks.map(stock => {
+              const changeAmount = (Math.random() - 0.5) * (stock.price * 0.01);
+              const newPrice = Math.max(stock.price + changeAmount, 0.01);
+              const newChange = stock.change + changeAmount;
+              const newChangePercent = (newChange / (newPrice - newChange)) * 100;
+
+              return {
+                ...stock,
+                price: parseFloat(newPrice.toFixed(2)),
+                change: parseFloat(newChange.toFixed(2)),
+                changePercent: parseFloat(newChangePercent.toFixed(2)),
+                lastUpdated: new Date()
+              };
+            })
+          );
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    // Initial fetch
+    fetchStockData();
+
+    // Set up interval for updates
+    const intervalId = setInterval(fetchStockData, updateInterval);
+
+    return () => {
+      isMounted = false;
+      clearInterval(intervalId);
+    };
   }, [initialData, updateInterval]);
-  
+
   return stocks;
 }
 
-export function useMarketIndices(initialData: MarketIndex[], updateInterval = 8000) {
+export function useMarketIndices(initialData: MarketIndex[], updateInterval = 15000) {
   const [indices, setIndices] = useState<MarketIndex[]>(initialData);
-  
+
   useEffect(() => {
-    const intervalId = setInterval(() => {
-      setIndices(prevIndices => 
-        prevIndices.map(index => {
-          const changeAmount = (Math.random() - 0.5) * (index.value * 0.0015);
-          const newValue = Math.max(index.value + changeAmount, 0.01);
-          const newChange = index.change + changeAmount;
-          const newChangePercent = (newChange / (newValue - newChange)) * 100;
-          
-          return {
-            ...index,
-            value: parseFloat(newValue.toFixed(2)),
-            change: parseFloat(newChange.toFixed(2)),
-            changePercent: parseFloat(newChangePercent.toFixed(2)),
-            lastUpdated: new Date()
-          };
-        })
-      );
-    }, updateInterval);
-    
-    return () => clearInterval(intervalId);
+    let isMounted = true;
+
+    const fetchMarketData = async () => {
+      try {
+        const marketIndices = await financialService.getMarketIndices();
+        if (isMounted && marketIndices.length > 0) {
+          setIndices(marketIndices);
+        }
+      } catch (error) {
+        console.error('Failed to fetch market indices:', error);
+        // Fallback to mock data simulation
+        if (isMounted) {
+          setIndices(prevIndices =>
+            prevIndices.map(index => {
+              const changeAmount = (Math.random() - 0.5) * (index.value * 0.0015);
+              const newValue = Math.max(index.value + changeAmount, 0.01);
+              const newChange = index.change + changeAmount;
+              const newChangePercent = (newChange / (newValue - newChange)) * 100;
+
+              return {
+                ...index,
+                value: parseFloat(newValue.toFixed(2)),
+                change: parseFloat(newChange.toFixed(2)),
+                changePercent: parseFloat(newChangePercent.toFixed(2)),
+                lastUpdated: new Date()
+              };
+            })
+          );
+        }
+      }
+    };
+
+    // Initial fetch
+    fetchMarketData();
+
+    // Set up interval for updates
+    const intervalId = setInterval(fetchMarketData, updateInterval);
+
+    return () => {
+      isMounted = false;
+      clearInterval(intervalId);
+    };
   }, [initialData, updateInterval]);
-  
+
   return indices;
 }
 

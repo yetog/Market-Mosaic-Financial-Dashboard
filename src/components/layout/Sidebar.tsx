@@ -1,8 +1,9 @@
 
 import React from 'react';
-import { 
-  BarChart, PieChart, BarChart3, Wallet, LineChart, Globe, 
-  DollarSign, Settings, ChevronRight, ChevronLeft, Home
+import {
+  BarChart, PieChart, BarChart3, Wallet, LineChart, Globe,
+  DollarSign, Settings, ChevronRight, ChevronLeft, Home,
+  TrendingUp, Target, FolderOpen, CheckSquare, Monitor
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -56,6 +57,21 @@ export function Sidebar({ isCollapsed, onToggle, className }: SidebarProps) {
       href: '/portfolio',
     },
     {
+      title: 'Enhanced Portfolio',
+      icon: TrendingUp,
+      href: '/enhanced-portfolio',
+    },
+    {
+      title: 'Dividend Income',
+      icon: Target,
+      href: '/dividend-income',
+    },
+    {
+      title: '401k Retirement',
+      icon: Target,
+      href: '/401k-retirement',
+    },
+    {
       title: 'Performance',
       icon: LineChart,
       href: '/performance',
@@ -64,6 +80,21 @@ export function Sidebar({ isCollapsed, onToggle, className }: SidebarProps) {
       title: 'Analysis',
       icon: PieChart,
       href: '/analysis',
+    },
+    {
+      title: 'File Manager',
+      icon: FolderOpen,
+      href: '/file-manager',
+    },
+    {
+      title: 'Task Manager',
+      icon: CheckSquare,
+      href: '/task-manager',
+    },
+    {
+      title: 'System Monitor',
+      icon: Monitor,
+      href: '/system-monitor',
     },
     {
       title: 'Settings',
